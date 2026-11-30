@@ -16,7 +16,7 @@ export function PreferencesForm({
       <input type="hidden" name="next" value={next} />
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">
-          성별 <span className="text-xs font-normal text-zinc-500">(필수)</span>
+          성별 <span className="text-xs font-normal text-zinc-500 dark:text-zinc-400">(필수)</span>
         </legend>
         <div className="flex flex-wrap gap-x-4 gap-y-2">
           {GENDERS.map((gender) => (
@@ -26,7 +26,7 @@ export function PreferencesForm({
             </label>
           ))}
         </div>
-        <p className="text-xs text-zinc-500">새 옷을 추천할 때 성별에 맞는 옷으로 골라 드려요.</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">새 옷을 추천할 때 성별에 맞는 옷으로 골라 드려요.</p>
       </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-1 text-sm font-medium">좋아하는 색상</legend>

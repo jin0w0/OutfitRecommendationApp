@@ -19,7 +19,7 @@ export async function CalendarChoices() {
             defaultChecked={calendar.selected}
           />
           {calendar.name}
-          {calendar.primary && <span className="text-zinc-500">(기본)</span>}
+          {calendar.primary && <span className="text-zinc-500 dark:text-zinc-400">(기본)</span>}
         </label>
       ))}
       <button type="submit" className="self-start text-sm underline">

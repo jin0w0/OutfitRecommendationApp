@@ -64,14 +64,14 @@ async function Detail({ params }: Pick<PageProps<"/wardrobe/[id]">, "params">) {
       <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
         {rows.map(([label, value]) => (
           <div key={label} className="contents">
-            <dt className="text-zinc-500">{label}</dt>
+            <dt className="text-zinc-500 dark:text-zinc-400">{label}</dt>
             <dd>{value}</dd>
           </div>
         ))}
       </dl>
       <details className="text-sm">
         <summary className="cursor-pointer text-zinc-600 dark:text-zinc-400">정리하기</summary>
-        <div className="mt-2 flex flex-col gap-2 rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
+        <div className="mt-2 flex flex-col gap-2 rounded-md border border-zinc-200 p-3 dark:border-zinc-700">
           <p>이 옷을 옷장에서 정리할까요? 추천에는 더 나오지 않지만, 지난 착용 기록에는 남고 언제든 되돌릴 수 있어요.</p>
           <form action={tidyClothing}>
             <input type="hidden" name="clothingId" value={clothing.id} />

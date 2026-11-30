@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAccount } from "@/lib/account/server";
+import { MissingSessionError } from "@/lib/outfit/recommender";
 import { getOutfitRecommender } from "@/lib/outfit/server";
 import { isEventKind, isFormality } from "@/lib/outfit/situations";
 import { REJECTION_REASONS, type RejectionReason } from "@/lib/outfit/tuning";
@@ -57,6 +58,19 @@ function requireSession(formData: FormData) {
   return sessionId;
 }
 
+// Runs `step` on the 추천 세션 the form was sent for. When that session is
+// gone (replaced by a newer 추천 for the date), back to a fresh 추천 for the
+// date with a notice instead of an error.
+async function inSession<T>(formData: FormData, step: () => Promise<T>): Promise<T> {
+  try {
+    return await step();
+  } catch (error) {
+    if (!(error instanceof MissingSessionError)) throw error;
+    console.warn("[추천 세션] 수정·되돌리기를 보낸 세션이 이미 바뀌었다", { date: formDate(formData) });
+    backHome(formData, null, [["notice", "session-gone"]]);
+  }
+}
+
 // 대화로 수정하기, then back to the 추천 세션 to show the 수정 결과, or why the
 // message changed nothing.
 export async function reviseOutfit(formData: FormData) {
@@ -64,7 +78,7 @@ export async function reviseOutfit(formData: FormData) {
   const sessionId = requireSession(formData);
   const message = String(formData.get("message") ?? "").trim();
   if (!message) backHome(formData, sessionId);
-  const revised = await getOutfitRecommender().revise({ userId, sessionId, message });
+  const revised = await inSession(formData, () => getOutfitRecommender().revise({ userId, sessionId, message }));
   backHome(formData, sessionId, noticeParams(revised));
 }
 
@@ -73,7 +87,7 @@ export async function undoRevision(formData: FormData) {
   const userId = await requireUserId();
   const sessionId = requireSession(formData);
   const step = Number(formData.get("step"));
-  await getOutfitRecommender().undo({ userId, sessionId, step });
+  await inSession(formData, () => getOutfitRecommender().undo({ userId, sessionId, step }));
   backHome(formData, sessionId);
 }
 

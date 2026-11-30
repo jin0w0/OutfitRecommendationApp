@@ -216,6 +216,13 @@ export type Recommendation = Step & {
 };
 
 
+// The 추천 세션 (or 구매 추천 세션) a 수정 or 되돌리기 was sent for is gone,
+// most often replaced by a newer 추천 for the same date (another tab, a
+// reload): the screen it was sent from is out of date.
+export class MissingSessionError extends Error {
+  name = "MissingSessionError";
+}
+
 // How far back the 스타일 방향 for the 격식 기울기 are counted.
 const TILT_DAYS = 30;
 
@@ -398,7 +405,7 @@ export function createOutfitRecommender({
       message: string;
     }): Promise<Recommendation> {
       const session = await sessions.get<Step>(userId, sessionId);
-      if (!session) throw new Error("No such 추천 세션");
+      if (!session) throw new MissingSessionError("No such 추천 세션");
       const last = session.steps.at(-1)!;
       // The latest step, left as it was.
       const unchanged = { ...last, sessionId, step: session.steps.length - 1 };
@@ -485,7 +492,7 @@ export function createOutfitRecommender({
     // dropped, and later 수정 build on it.
     async undo({ userId, sessionId, step }: { userId: string; sessionId: string; step: number }): Promise<Recommendation> {
       const session = await sessions.get<Step>(userId, sessionId);
-      if (!session) throw new Error("No such 추천 세션");
+      if (!session) throw new MissingSessionError("No such 추천 세션");
       if (!Number.isInteger(step) || step < 0 || step >= session.steps.length) {
         throw new Error("No such step in the 추천 세션");
       }
@@ -751,7 +758,7 @@ export function createOutfitRecommender({
       message: string;
     }): Promise<PurchaseRecommendation> {
       const session = await sessions.get<PurchaseStep>(userId, sessionId, "purchase");
-      if (!session) throw new Error("No such 구매 추천 세션");
+      if (!session) throw new MissingSessionError("No such 구매 추천 세션");
       const last = session.steps.at(-1)!;
       const unchanged = (unapplied: PurchaseUnapplied) =>
         purchaseView(last, sessionId, session.steps.length - 1, unapplied);
@@ -845,7 +852,7 @@ export function createOutfitRecommender({
     // the steps after it are dropped.
     async undoPurchase({ userId, sessionId, step }: { userId: string; sessionId: string; step: number }) {
       const session = await sessions.get<PurchaseStep>(userId, sessionId, "purchase");
-      if (!session) throw new Error("No such 구매 추천 세션");
+      if (!session) throw new MissingSessionError("No such 구매 추천 세션");
       if (!Number.isInteger(step) || step < 0 || step >= session.steps.length) {
         throw new Error("No such step in the 구매 추천 세션");
       }

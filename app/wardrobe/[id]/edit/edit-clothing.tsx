@@ -58,7 +58,7 @@ function ReplacePhoto({ clothingId, onReplaced }: { clothingId: string; onReplac
 
   return (
     <div className="flex flex-col gap-2">
-      <label className="self-start cursor-pointer rounded-full border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-700">
+      <label className="self-start cursor-pointer rounded-full border border-zinc-300 px-4 py-2 text-sm dark:border-zinc-600">
         {replacing ? "사진 바꾸는 중…" : "사진 바꾸기"}
         <input
           type="file"
@@ -72,7 +72,7 @@ function ReplacePhoto({ clothingId, onReplaced }: { clothingId: string; onReplac
         />
       </label>
       {message && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {message}
         </p>
       )}

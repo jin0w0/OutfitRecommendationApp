@@ -12,11 +12,15 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* 화면 모드: 기본 or 다크 모드, as chosen in 설정 (see app/theme.ts). The
+   `dark:` classes follow the choice rather than the device's setting. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+[data-theme="dark"] {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  /* Date pickers, selects and scrollbars in dark too. */
+  color-scheme: dark;
 }
 
 body {

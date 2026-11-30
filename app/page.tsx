@@ -27,7 +27,7 @@ async function SignIn({ searchParams }: Pick<PageProps<"/">, "searchParams">) {
     <div className="flex flex-col items-start gap-3">
       <SignInButton callbackURL={safeReturnPath(next)} />
       {signInFailed(error) && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           로그인하지 못했어요. 다시 시도해 주세요.
         </p>
       )}

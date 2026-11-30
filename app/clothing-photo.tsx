@@ -10,7 +10,7 @@ export function ClothingPhoto({
   className?: string;
 }) {
   if (!clothing.hasPhoto) {
-    return <div className={`rounded-lg bg-zinc-100 dark:bg-zinc-900 ${className}`} />;
+    return <div className={`rounded-lg bg-zinc-100 dark:bg-zinc-800 ${className}`} />;
   }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- a short-lived private URL behind a redirect

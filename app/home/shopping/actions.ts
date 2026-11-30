@@ -3,7 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getAccount } from "@/lib/account/server";
-import type { PurchaseRecommendation } from "@/lib/outfit/recommender";
+import { MissingSessionError, type PurchaseRecommendation } from "@/lib/outfit/recommender";
 import { getOutfitRecommender } from "@/lib/outfit/server";
 import { isEventKind } from "@/lib/outfit/situations";
 import { formDate } from "../home-state";
@@ -33,13 +33,31 @@ function backToShopping(formData: FormData, sessionId: string, result?: Purchase
   redirect(`/home/shopping?${params}`);
 }
 
+// Runs `step` on the 구매 추천 세션 the form was sent for. When that session
+// is gone (replaced by a newer 구매 추천 for the date), back to a fresh 구매
+// 추천 for the date with a notice instead of an error.
+async function inSession<T>(formData: FormData, step: () => Promise<T>): Promise<T> {
+  try {
+    return await step();
+  } catch (error) {
+    if (!(error instanceof MissingSessionError)) throw error;
+    console.warn("[구매 추천 세션] 대화·되돌리기를 보낸 세션이 이미 바뀌었다", { date: formDate(formData) });
+    const params = new URLSearchParams({ date: formDate(formData), notice: "session-gone" });
+    const situation = formData.get("situation");
+    if (isEventKind(situation)) params.set("situation", situation);
+    redirect(`/home/shopping?${params}`);
+  }
+}
+
 // 구매 대화: one message about the 구매 추천 shown.
 export async function revisePurchase(formData: FormData) {
   const userId = await requireUserId();
   const sessionId = requireSession(formData);
   const message = String(formData.get("message") ?? "").trim();
   if (!message) backToShopping(formData, sessionId);
-  const result = await getOutfitRecommender().revisePurchase({ userId, sessionId, message });
+  const result = await inSession(formData, () =>
+    getOutfitRecommender().revisePurchase({ userId, sessionId, message }),
+  );
   backToShopping(formData, sessionId, result);
 }
 
@@ -47,6 +65,8 @@ export async function revisePurchase(formData: FormData) {
 export async function undoPurchase(formData: FormData) {
   const userId = await requireUserId();
   const sessionId = requireSession(formData);
-  await getOutfitRecommender().undoPurchase({ userId, sessionId, step: Number(formData.get("step")) });
+  await inSession(formData, () =>
+    getOutfitRecommender().undoPurchase({ userId, sessionId, step: Number(formData.get("step")) }),
+  );
   backToShopping(formData, sessionId);
 }

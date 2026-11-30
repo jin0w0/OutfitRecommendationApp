@@ -23,11 +23,11 @@ export function PieceSuggestionCards({
           return (
             <li
               key={suggestion.id}
-              className="flex items-center gap-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-700"
+              className="flex items-center gap-3 rounded-lg border border-dashed border-zinc-300 p-3 dark:border-zinc-600"
             >
               <span
                 aria-label={COLOR_NAMES[color]}
-                className="h-10 w-10 shrink-0 rounded-md border border-zinc-200 dark:border-zinc-700"
+                className="h-10 w-10 shrink-0 rounded-md border border-zinc-200 dark:border-zinc-600"
                 style={{ backgroundColor: COLOR_SWATCHES[color] }}
               />
               <div className="flex flex-1 flex-col gap-0.5 text-sm">
@@ -37,12 +37,12 @@ export function PieceSuggestionCards({
                       <span className="mr-1 rounded bg-zinc-100 px-1.5 py-0.5 text-xs dark:bg-zinc-800">옷장에 없는 옷</span>
                       {suggestion.piece.name}
                     </span>
-                    <span className="text-zinc-500">있으면 잘 어울리는 코디가 {suggestion.newOutfits}개 생겨요.</span>
+                    <span className="text-zinc-500 dark:text-zinc-400">있으면 잘 어울리는 코디가 {suggestion.newOutfits}개 생겨요.</span>
                   </>
                 ) : (
                   <>
                     <span>정리한 {suggestion.clothing.name}을(를) 되돌려 보세요.</span>
-                    <span className="text-zinc-500">
+                    <span className="text-zinc-500 dark:text-zinc-400">
                       새로 사지 않아도 잘 어울리는 코디가 {suggestion.newOutfits}개 생겨요.
                     </span>
                   </>
@@ -56,7 +56,7 @@ export function PieceSuggestionCards({
                   <form action={dismissPieceSuggestion}>
                     <input type="hidden" name="suggestionId" value={suggestion.id} />
                     <input type="hidden" name="returnTo" value={returnTo} />
-                    <PendingButton pending="다른 옷을 찾는 중…" className="text-zinc-500 underline">
+                    <PendingButton pending="다른 옷을 찾는 중…" className="text-zinc-500 dark:text-zinc-400 underline">
                       관심 없어요
                     </PendingButton>
                   </form>

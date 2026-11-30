@@ -9,6 +9,7 @@ import { PreferencesForm } from "../preferences-form";
 import { RegionForm } from "../region-form";
 import { CalendarSection } from "./calendar-section";
 import { DeleteAccountSection } from "./delete-account";
+import { ThemeChoice } from "./theme-choice";
 import { TuningSection } from "./tuning-section";
 import { LoadingSkeleton } from "../loading-skeleton";
 
@@ -21,6 +22,8 @@ export default function Settings({ searchParams }: PageProps<"/settings">) {
           메인으로
         </Link>
       </div>
+      {/* Needs no account, so it is there at once. */}
+      <ThemeChoice />
       <Suspense fallback={<LoadingSkeleton message="설정을 불러오는 중…" lines={3} />}>
         <SettingsSections searchParams={searchParams} />
       </Suspense>
@@ -70,7 +73,7 @@ function LoginSection({ email }: { email: string }) {
       <h2 className="font-medium">로그인</h2>
       <p className="text-sm text-zinc-600 dark:text-zinc-400">{email}(으)로 로그인했어요.</p>
       <form action={signOutEverywhere}>
-        <button type="submit" className="text-sm text-red-600 underline">
+        <button type="submit" className="text-sm text-red-600 dark:text-red-400 underline">
           모든 기기에서 로그아웃
         </button>
       </form>

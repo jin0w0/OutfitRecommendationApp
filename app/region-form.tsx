@@ -17,7 +17,7 @@ export function RegionForm({
         name="region"
         defaultValue={current?.id ?? "seoul"}
         aria-label="기본 지역"
-        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
+        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-600"
       >
         {REGIONS.map((region) => (
           <option key={region.id} value={region.id}>

@@ -52,10 +52,10 @@ async function Clothes() {
         return (
           <section key={slot} className="flex flex-col gap-3">
             <h2 className="font-medium">
-              {SLOT_NAMES[slot]} <span className="text-sm text-zinc-500">{inSlot.length}벌</span>
+              {SLOT_NAMES[slot]} <span className="text-sm text-zinc-500 dark:text-zinc-400">{inSlot.length}벌</span>
             </h2>
             {inSlot.length === 0 ? (
-              <p className="text-sm text-zinc-500">아직 없어요.</p>
+              <p className="text-sm text-zinc-500 dark:text-zinc-400">아직 없어요.</p>
             ) : (
               <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4">
                 {inSlot.map((clothing) => (

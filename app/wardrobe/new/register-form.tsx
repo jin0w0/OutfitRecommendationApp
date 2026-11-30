@@ -80,7 +80,7 @@ function Registration() {
   if (stage.name === "pick") {
     return (
       <div className="flex flex-col gap-3">
-        <label className="flex h-40 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 text-zinc-600 dark:border-zinc-700 dark:text-zinc-400">
+        <label className="flex h-40 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-zinc-300 text-zinc-600 dark:border-zinc-600 dark:text-zinc-400">
           옷 사진 찍기 또는 고르기
           <input
             type="file"
@@ -94,7 +94,7 @@ function Registration() {
           />
         </label>
         {error && (
-          <p role="alert" className="text-sm text-red-600">
+          <p role="alert" className="text-sm text-red-600 dark:text-red-400">
             {error}
           </p>
         )}

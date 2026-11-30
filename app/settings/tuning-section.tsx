@@ -32,7 +32,7 @@ export async function TuningSection({ userId }: { userId: string }) {
           {minded.map(([factor, multiplier]) => (
             <li key={factor}>
               {FACTOR_NAMES[factor]}을(를) 더 신경 써요{" "}
-              <span className="text-zinc-500">(처음의 {multiplier.toFixed(2)}배)</span>
+              <span className="text-zinc-500 dark:text-zinc-400">(처음의 {multiplier.toFixed(2)}배)</span>
             </li>
           ))}
         </ul>

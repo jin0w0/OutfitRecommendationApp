@@ -85,7 +85,7 @@ export function ClothingForm({
         <input
           value={draft.name ?? ""}
           onChange={(event) => set("name", event.target.value || null)}
-          className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
+          className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-600"
         />
       </Field>
       <Choice label="종류" values={SLOTS} names={SLOT_NAMES} value={draft.slot} onChange={(v) => set("slot", v)} />
@@ -142,7 +142,7 @@ export function ClothingForm({
       </fieldset>
 
       {message && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {message}
         </p>
       )}
@@ -161,7 +161,7 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
   return (
     <div className="flex flex-col gap-1">
       <span className="text-sm font-medium">{label}</span>
-      {hint && <span className="text-xs text-zinc-500">{hint}</span>}
+      {hint && <span className="text-xs text-zinc-500 dark:text-zinc-400">{hint}</span>}
       {children}
     </div>
   );
@@ -188,7 +188,7 @@ function Choice<T extends string | number>({
       <select
         value={value ?? ""}
         onChange={(event) => onChange(values.find((v) => String(v) === event.target.value) ?? null)}
-        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
+        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-600"
       >
         <option value="">골라 주세요</option>
         {values.map((v) => (

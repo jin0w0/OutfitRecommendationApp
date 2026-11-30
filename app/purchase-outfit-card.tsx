@@ -25,7 +25,7 @@ export function PurchaseOutfitCard({
   const owned = Object.values(item.outfit).some((c) => !addedOf(c));
   return (
     <li
-      className={`flex flex-col gap-3 rounded-xl border p-4 ${owned ? "border-zinc-200 dark:border-zinc-800" : "border-dashed border-zinc-300 dark:border-zinc-700"}`}
+      className={`flex flex-col gap-3 rounded-xl border p-4 ${owned ? "border-zinc-200 dark:border-zinc-700" : "border-dashed border-zinc-300 dark:border-zinc-600"}`}
     >
       <div className="flex flex-wrap gap-3">
         {SLOT_ORDER.flatMap((slot) => {
@@ -66,7 +66,7 @@ export function PurchaseOutfitCard({
               <form action={dismissPieceSuggestion}>
                 <input type="hidden" name="suggestionId" value={suggestionId(dismissFor, clothing)} />
                 <input type="hidden" name="returnTo" value={returnTo} />
-                <PendingButton pending="다른 옷을 찾는 중…" className="text-xs text-zinc-500 underline">
+                <PendingButton pending="다른 옷을 찾는 중…" className="text-xs text-zinc-500 dark:text-zinc-400 underline">
                   관심 없어요
                 </PendingButton>
               </form>

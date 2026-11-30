@@ -88,7 +88,9 @@ export type RevisionNotice =
   | { type: "off-topic" }
   | { type: "unknown-clothing" }
   | { type: "style-limit"; direction: StyleDirection }
-  | { type: "unbuildable"; unmet: string[]; missingSlots: Slot[] };
+  | { type: "unbuildable"; unmet: string[]; missingSlots: Slot[] }
+  // The 추천 세션 written to was gone; a fresh 추천 is shown instead.
+  | { type: "session-gone" };
 
 // The notice for a 대화로 수정하기 result, as URL parameters; none when the
 // message was applied. The 추천 세션 keeps no step for a message that changed
@@ -122,6 +124,7 @@ export function noticeFrom(params: SearchParams): RevisionNotice | null {
     case "revision-failed":
     case "off-topic":
     case "unknown-clothing":
+    case "session-gone":
       return { type: params.notice };
     case "style-limit":
       return params.direction === "casual" || params.direction === "formal"
@@ -148,9 +151,23 @@ export function noticeText(notice: RevisionNotice) {
       return "말씀하신 옷을 옷장에서 찾지 못해 코디를 그대로 두었어요. 옷 이름으로 다시 말씀해 주세요.";
     case "style-limit":
       return `이 일정에서는 지금보다 더 ${notice.direction === "casual" ? "캐주얼하게" : "포멀하게"} 바꿀 수 없어요. 코디는 그대로 두었어요.`;
+    case "session-gone":
+      return "그사이 이 날짜의 추천이 새로 바뀌어 최신 추천을 보여 드려요. 요청을 다시 말씀해 주세요.";
     case "unbuildable": {
       const slots = notice.missingSlots.length ? ` (${slotNames(notice.missingSlots)}이(가) 부족해요)` : "";
       return `옷장의 옷으로는 "${notice.unmet.join(", ")}" 조건을 만족하는 코디를 만들 수 없어요${slots}. 코디는 그대로 두었어요.`;
     }
   }
+}
+
+// Every new 추천 세션 replaces the user's earlier one for the date, so a
+// screen still showing that one can no longer be revised. Logs what kind of
+// request started one (a prefetch, a navigation in the app, a full page
+// load), to find what replaces sessions behind the user's back.
+export function logNewSession(kind: string, date: string, requestHeaders: Headers) {
+  console.info(`[${kind}] 새로 시작 (같은 날짜의 이전 세션은 지워진다)`, {
+    date,
+    prefetch: requestHeaders.get("next-router-prefetch") ?? requestHeaders.get("sec-purpose") ?? requestHeaders.get("purpose"),
+    request: requestHeaders.has("rsc") ? "app navigation" : "page load",
+  });
 }

@@ -10,7 +10,8 @@ import { isEventKind } from "@/lib/outfit/situations";
 import { PurchaseOutfitCard } from "../../purchase-outfit-card";
 import { LoadingSkeleton } from "../../loading-skeleton";
 import { PendingButton } from "../../pending-button";
-import { homeDate, undoTargets } from "../home-state";
+import { PendingNotice } from "../../pending-notice";
+import { homeDate, logNewSession, undoTargets } from "../home-state";
 import { revisePurchase, undoPurchase } from "./actions";
 
 // 구매 추천 코디 for the date and 일정 the main screen was showing, and 구매
@@ -39,6 +40,7 @@ async function Content({ searchParams }: Pick<PageProps<"/home/shopping">, "sear
   // The 구매 추천 세션 being talked about, if it is still there, else a fresh one.
   const sessionId = typeof params.session === "string" ? params.session : null;
   const continued = sessionId && (await recommender.latestPurchase({ userId: user.id, sessionId }));
+  if (!(continued && continued.date === date)) logNewSession("구매 추천 세션", date, requestHeaders);
   const result =
     continued && continued.date === date
       ? continued
@@ -50,7 +52,9 @@ async function Content({ searchParams }: Pick<PageProps<"/home/shopping">, "sear
           // 구매 추천에서 더 보기 from the 옷장 분석.
           fixedClothingId: typeof params.fixed === "string" ? params.fixed : undefined,
         });
-  const notice = continued ? noticeText(params.notice, params.direction) : null;
+  // A fresh 구매 추천 only says why it is fresh (the session was gone).
+  const notice =
+    continued || params.notice === "session-gone" ? noticeText(params.notice, params.direction) : null;
 
   const hidden = (
     <>
@@ -148,17 +152,19 @@ function ChatForm({ hidden, notice }: { hidden: ReactNode; notice: string | null
           required
           maxLength={200}
           placeholder="예: 아우터로 추천해 줘, 더 밝은 색으로, 바지랑 신발 둘 다 새로"
-          className="h-10 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
+          className="h-10 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-600"
         />
         <PendingButton pending="AI가 반영하는 중…" className="h-10 rounded-full bg-foreground px-5 text-background disabled:opacity-60">
           보내기
         </PendingButton>
       </div>
-      {notice && (
-        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
-          {notice}
-        </p>
-      )}
+      <PendingNotice message="AI가 말씀을 반영해 구매 추천을 다시 만드는 중…">
+        {notice && (
+          <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+            {notice}
+          </p>
+        )}
+      </PendingNotice>
     </form>
   );
 }
@@ -174,7 +180,7 @@ function UndoButtons({ step, hidden }: { step: number; hidden: ReactNode }) {
           <input type="hidden" name="step" value={target} />
           <PendingButton
             pending="되돌리는 중…"
-            className="h-9 rounded-full border border-zinc-300 px-4 text-sm disabled:opacity-60 dark:border-zinc-700"
+            className="h-9 rounded-full border border-zinc-300 px-4 text-sm disabled:opacity-60 dark:border-zinc-600"
           >
             {target === 0 ? "처음 구매 추천으로 되돌리기" : "한 단계 되돌리기"}
           </PendingButton>
@@ -197,6 +203,8 @@ function noticeText(notice: unknown, direction: unknown) {
       return `지금보다 더 ${direction === "casual" ? "캐주얼하게" : "포멀하게"} 바꿀 수 없어요. 구매 추천은 그대로 두었어요.`;
     case "unbuildable":
       return "그 조건에 맞는 구매 추천 코디를 찾지 못했어요. 구매 추천은 그대로 두었어요.";
+    case "session-gone":
+      return "그사이 이 날짜의 구매 추천이 새로 바뀌어 최신 구매 추천을 보여 드려요. 다시 말씀해 주세요.";
     default:
       return null;
   }

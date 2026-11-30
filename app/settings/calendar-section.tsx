@@ -25,13 +25,13 @@ export function CalendarSection({
           : "구글 캘린더를 연동하면 일정에 맞는 코디를 추천받을 수 있어요. 일정은 읽기만 하고 수정하지 않아요."}
       </p>
       {notice && MESSAGES[notice] && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-600 dark:text-red-400">
           {MESSAGES[notice]}
         </p>
       )}
       {connection?.status === "reconnect-needed" && <ReconnectNotice returnTo="/settings" />}
       {connection?.status === "connected" && (
-        <Suspense fallback={<p className="text-sm text-zinc-500">캘린더 목록을 불러오는 중…</p>}>
+        <Suspense fallback={<p className="text-sm text-zinc-500 dark:text-zinc-400">캘린더 목록을 불러오는 중…</p>}>
           <CalendarChoices />
         </Suspense>
       )}

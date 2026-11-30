@@ -5,8 +5,8 @@ export function DeleteAccountSection() {
     <section className="flex flex-col gap-3">
       <h2 className="font-medium">탈퇴</h2>
       <details className="text-sm">
-        <summary className="cursor-pointer text-red-600">탈퇴하기</summary>
-        <div className="mt-2 flex flex-col gap-2 rounded-md border border-zinc-200 p-3 dark:border-zinc-800">
+        <summary className="cursor-pointer text-red-600 dark:text-red-400">탈퇴하기</summary>
+        <div className="mt-2 flex flex-col gap-2 rounded-md border border-zinc-200 p-3 dark:border-zinc-700">
           <p>탈퇴하면 아래 데이터가 바로 지워지고 되돌릴 수 없어요.</p>
           <ul className="list-disc pl-5 text-zinc-600 dark:text-zinc-400">
             <li>옷장과 착용 기록</li>

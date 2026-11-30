@@ -72,7 +72,7 @@ async function Detail({ params }: Pick<PageProps<"/wardrobe/analysis/[id]">, "pa
                   key={Object.values(outfit)
                     .map((c) => c.id)
                     .join()}
-                  className="flex flex-wrap gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-800"
+                  className="flex flex-wrap gap-2 rounded-lg border border-zinc-200 p-3 dark:border-zinc-700"
                 >
                   {Object.entries(outfit).map(([slot, clothing]) => (
                     <div key={slot} className="flex w-16 flex-col items-center gap-1">

@@ -1,6 +1,8 @@
 import type { ReactNode } from "react";
 import Form from "next/form";
 import { PendingButton } from "../pending-button";
+import { PendingNotice } from "../pending-notice";
+import { Bone, LoadingMessage } from "../loading-skeleton";
 import { ClothingPhoto } from "../clothing-photo";
 import type { DayEvent, Factor, Outfit, Recommendation, Revision } from "@/lib/outfit/recommender";
 import { acceptOutfit, cancelAcceptance, correctEvent, rejectOutfit, reviseOutfit, undoRevision } from "./actions";
@@ -27,7 +29,7 @@ import {
 
 // Buttons, dimmed while their form is being sent.
 const PRIMARY = "rounded-full bg-foreground text-background disabled:opacity-60";
-const SECONDARY = "rounded-full border border-zinc-300 disabled:opacity-60 dark:border-zinc-700";
+const SECONDARY = "rounded-full border border-zinc-300 disabled:opacity-60 dark:border-zinc-600";
 
 const SLOT_ORDER: (keyof Outfit)[] = ["outer", "top", "bottom", "dress", "shoes"];
 
@@ -46,13 +48,13 @@ export function OutfitRequestForm({
         name="date"
         defaultValue={date}
         aria-label="날짜"
-        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
+        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-600"
       />
       <select
         name="situation"
         defaultValue={situation ?? ""}
         aria-label="일정"
-        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
+        className="h-10 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-600"
       >
         <option value="">일정 없음</option>
         {Object.entries(EVENT_KINDS).map(([kind, { name }]) => (
@@ -101,7 +103,7 @@ export function RecommendationView({
   return (
     <section className="flex flex-col gap-4">
       {accepted && (
-        <div className="flex flex-col gap-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 dark:border-emerald-800 dark:bg-emerald-950">
+        <div className="flex flex-col gap-3 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 dark:border-emerald-700 dark:bg-emerald-950">
           <p className="text-sm font-medium">
             {accepted.status === "worn" ? "이 날 입은 코디로 기록했어요" : "이 날 입을 계획으로 저장했어요"}
           </p>
@@ -127,16 +129,16 @@ export function RecommendationView({
       {revision && <RevisionSummary revision={revision} />}
       {recommendation.status === "ok" ? (
         <>
-          <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-800 dark:border-zinc-800">
+          <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
             {SLOT_ORDER.flatMap((slot) => {
               const clothing = recommendation.outfit[slot];
               if (!clothing) return [];
               return (
                 <li key={slot} className="flex items-center gap-3 px-4 py-3">
-                  <span className="w-14 text-sm text-zinc-500">{SLOT_NAMES[slot]}</span>
+                  <span className="w-14 text-sm text-zinc-500 dark:text-zinc-400">{SLOT_NAMES[slot]}</span>
                   <ClothingPhoto clothing={clothing} className="h-12 w-12 shrink-0" />
                   <span className="flex-1">{clothing.name}</span>
-                  <span className="text-xs text-zinc-500">{FORMALITY_NAMES[clothing.formality]}</span>
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400">{FORMALITY_NAMES[clothing.formality]}</span>
                 </li>
               );
             })}
@@ -165,7 +167,7 @@ export function RecommendationView({
                 name="reason"
                 defaultValue=""
                 aria-label="마음에 들지 않은 점"
-                className="h-10 rounded-full border border-zinc-300 bg-transparent px-3 text-sm dark:border-zinc-700"
+                className="h-10 rounded-full border border-zinc-300 bg-transparent px-3 text-sm dark:border-zinc-600"
               >
                 <option value="">이유는 건너뛸게요</option>
                 {REJECTION_CHOICES.map(([value, label]) => (
@@ -186,13 +188,47 @@ export function RecommendationView({
           </div>
         </>
       ) : (
-        <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200">
+        <p className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200">
           옷장에 {slotNames(recommendation.missingSlots)}이(가)
           부족해서 {basis ? "이 일정에 맞는 " : ""}코디를 만들 수 없어요.
         </p>
       )}
       <RevisionForm hidden={inSession} notice={notice} />
       <UndoButtons step={recommendation.step} hidden={inSession} />
+    </section>
+  );
+}
+
+// RecommendationView's layout in gray while the 추천 is made, so the screen
+// does not jump when it arrives: the heading, the weather line, a row per
+// piece, the 추천 이유 and the buttons.
+export function RecommendationSkeleton() {
+  return (
+    <section role="status" aria-live="polite" className="flex flex-col gap-4">
+      <LoadingMessage message="날씨와 일정을 보고 AI가 코디를 고르는 중…" />
+      <div aria-hidden className="flex motion-safe:animate-pulse flex-col gap-4">
+        <Bone className="h-6 w-40" />
+        <Bone className="h-5 w-56" />
+        <ul className="flex flex-col divide-y divide-zinc-200 rounded-lg border border-zinc-200 dark:divide-zinc-700 dark:border-zinc-700">
+          {["w-28", "w-36", "w-24"].map((width) => (
+            <li key={width} className="flex items-center gap-3 px-4 py-3">
+              <Bone className="h-4 w-14" />
+              <Bone className="h-12 w-12 shrink-0 rounded-md" />
+              <Bone className={`h-4 ${width}`} />
+            </li>
+          ))}
+        </ul>
+        <div className="flex flex-col gap-2">
+          <Bone className="h-5 w-20" />
+          {["w-full", "w-5/6", "w-2/3"].map((width) => (
+            <Bone key={width} className={`h-4 ${width}`} />
+          ))}
+        </div>
+        <div className="flex gap-3">
+          <Bone className="h-10 w-24 rounded-full" />
+          <Bone className="h-10 w-32 rounded-full" />
+        </div>
+      </div>
     </section>
   );
 }
@@ -231,17 +267,19 @@ function RevisionForm({ hidden, notice }: { hidden: ReactNode; notice: RevisionN
           required
           maxLength={200}
           placeholder="예: 좀 더 캐주얼하게, 이 바지 말고 다른 걸로"
-          className="h-10 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
+          className="h-10 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-600"
         />
         <PendingButton pending="AI가 반영하는 중…" className={`${PRIMARY} h-10 px-5`}>
           보내기
         </PendingButton>
       </div>
-      {notice && (
-        <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
-          {noticeText(notice)}
-        </p>
-      )}
+      <PendingNotice message="AI가 요청을 반영해 코디를 다시 고르는 중…">
+        {notice && (
+          <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
+            {noticeText(notice)}
+          </p>
+        )}
+      </PendingNotice>
     </form>
   );
 }
@@ -251,10 +289,10 @@ function RevisionSummary({ revision: { message, conditions, changes, warnings } 
   return (
     <section
       aria-label="수정 결과"
-      className="flex flex-col gap-2 rounded-lg border border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800"
+      className="flex flex-col gap-2 rounded-lg border border-zinc-200 px-4 py-3 text-sm dark:border-zinc-700"
     >
       <p>
-        <span className="text-zinc-500">요청</span> “{message}”
+        <span className="text-zinc-500 dark:text-zinc-400">요청</span> “{message}”
       </p>
       {conditions.length > 0 && (
         <ul aria-label="수정 조건" className="flex flex-wrap gap-2">
@@ -273,7 +311,7 @@ function RevisionSummary({ revision: { message, conditions, changes, warnings } 
           {changes.map(({ slot, from, to, cause }) => (
             <li key={slot}>
               {SLOT_NAMES[slot]}: {from?.name ?? "없음"} → {to?.name ?? "없음"}
-              <span className="text-zinc-500">
+              <span className="text-zinc-500 dark:text-zinc-400">
                 {" "}
                 ({cause ? `${conditionLabel(cause)} 요청에 따라` : "나머지 옷과 어울리도록"})
               </span>
@@ -281,14 +319,14 @@ function RevisionSummary({ revision: { message, conditions, changes, warnings } 
           ))}
         </ul>
       ) : (
-        <p className="text-zinc-500">바뀐 옷은 없어요.</p>
+        <p className="text-zinc-500 dark:text-zinc-400">바뀐 옷은 없어요.</p>
       )}
       {/* Steps stored before 격식 충돌 경고 existed have no warnings. */}
       {(warnings ?? []).map(({ basis, conditions: clashing }) => (
         <p
           key={clashing.map(conditionKey).join()}
           role="alert"
-          className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-200"
+          className="rounded-md border border-amber-300 bg-amber-50 px-3 py-2 text-amber-900 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200"
         >
           {EVENT_KINDS[basis.kind].name}({FORMALITY_NAMES[basis.formality]}) 일정과 격식이 맞지 않을 수 있어요:{" "}
           {clashing.map(conditionLabel).join(", ")}
@@ -321,13 +359,13 @@ function Reasons({
       <ul className="flex flex-col gap-1 text-sm">
         {reasons.map(({ evidence, sentence }) => (
           <li key={evidence.factor} className="flex gap-2">
-            <span className="w-16 shrink-0 text-zinc-500">{FACTOR_NAMES[evidence.factor]}</span>
+            <span className="w-16 shrink-0 text-zinc-500 dark:text-zinc-400">{FACTOR_NAMES[evidence.factor]}</span>
             <span>{sentence}</span>
           </li>
         ))}
       </ul>
       {missing.includes("reasons-llm-failed") && (
-        <p className="text-xs text-zinc-500">추천 이유를 다듬지 못해 기본 문장으로 보여 드려요.</p>
+        <p className="text-xs text-zinc-500 dark:text-zinc-400">추천 이유를 다듬지 못해 기본 문장으로 보여 드려요.</p>
       )}
     </section>
   );
@@ -346,7 +384,7 @@ function EventList({
 }) {
   if (missing.includes("calendar-failed")) {
     return (
-      <p className="rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+      <p className="rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
         캘린더 일정을 불러오지 못해 일정 없이 추천했어요.
       </p>
     );
@@ -355,7 +393,7 @@ function EventList({
   return (
     <>
       {missing.includes("llm-failed") && (
-        <p className="rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+        <p className="rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
           일정의 종류와 격식을 판단하지 못해 일정은 반영하지 않고 추천했어요.
         </p>
       )}
@@ -363,7 +401,7 @@ function EventList({
         {events.map((event) => (
           <li
             key={`${event.calendarId}/${event.id}`}
-            className="flex flex-col rounded-lg border border-zinc-200 px-4 py-3 text-sm dark:border-zinc-800"
+            className="flex flex-col rounded-lg border border-zinc-200 px-4 py-3 text-sm dark:border-zinc-700"
           >
             <span className="flex items-center gap-2 font-medium">
               {event.title}
@@ -393,7 +431,7 @@ function EventList({
 // 일정 판단 직접 고치기: pick the 일정의 종류 and 격식 수준 and recommend again.
 function CorrectEventForm({ event, hidden }: { event: DayEvent; hidden: ReactNode }) {
   const selectClass =
-    "h-9 rounded-md border border-zinc-300 bg-transparent px-2 dark:border-zinc-700";
+    "h-9 rounded-md border border-zinc-300 bg-transparent px-2 dark:border-zinc-600";
   return (
     <details className="mt-1">
       <summary className="cursor-pointer text-xs text-zinc-600 underline dark:text-zinc-400">
@@ -479,7 +517,7 @@ function WeatherLine({
     );
   }
   return (
-    <p className="rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-300">
+    <p className="rounded-lg border border-zinc-300 bg-zinc-50 px-4 py-3 text-sm text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
       {missing.includes("weather-failed")
         ? "날씨 정보를 불러오지 못해 날씨는 반영하지 않았어요."
         : "이 날짜는 아직 예보가 없어 날씨는 반영하지 않았어요."}
