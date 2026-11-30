@@ -6,12 +6,13 @@ import { getAccount } from "@/lib/account/server";
 import { getCloset } from "@/lib/outfit/server";
 import { ClothingPhoto } from "../../../clothing-photo";
 import { EditClothing } from "./edit-clothing";
+import { LoadingSkeleton } from "../../../loading-skeleton";
 
 export default function EditClothingPage({ params }: PageProps<"/wardrobe/[id]/edit">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 py-12">
       <h1 className="text-2xl font-semibold">옷 정보 고치기</h1>
-      <Suspense fallback={<div className="h-72" />}>
+      <Suspense fallback={<LoadingSkeleton message="옷 정보를 불러오는 중…" lines={3} />}>
         <Editor params={params} />
       </Suspense>
     </main>

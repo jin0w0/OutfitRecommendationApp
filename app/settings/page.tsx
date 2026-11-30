@@ -10,6 +10,7 @@ import { RegionForm } from "../region-form";
 import { CalendarSection } from "./calendar-section";
 import { DeleteAccountSection } from "./delete-account";
 import { TuningSection } from "./tuning-section";
+import { LoadingSkeleton } from "../loading-skeleton";
 
 export default function Settings({ searchParams }: PageProps<"/settings">) {
   return (
@@ -20,7 +21,7 @@ export default function Settings({ searchParams }: PageProps<"/settings">) {
           메인으로
         </Link>
       </div>
-      <Suspense fallback={null}>
+      <Suspense fallback={<LoadingSkeleton message="설정을 불러오는 중…" lines={3} />}>
         <SettingsSections searchParams={searchParams} />
       </Suspense>
     </main>

@@ -5,8 +5,10 @@ import { Suspense } from "react";
 import type { CurrentUser } from "@/lib/account/account";
 import { getAccount } from "@/lib/account/server";
 import { getCloset, getOutfitRecommender, getPieceSuggestions } from "@/lib/outfit/server";
-import { isEventKind } from "@/lib/outfit/situations";
+import { isEventKind, type EventKind } from "@/lib/outfit/situations";
+import type { Slot } from "@/lib/outfit/wardrobe";
 import { signOut } from "../actions";
+import { LoadingSkeleton } from "../loading-skeleton";
 import { ReconnectNotice } from "../reconnect-notice";
 import { WeeklyPick } from "./weekly-pick";
 import { PieceSuggestionCards } from "../piece-suggestions";
@@ -16,13 +18,16 @@ import { homeDate, noticeFrom, shownFrom } from "./home-state";
 export default function Home({ searchParams }: PageProps<"/home">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-8 px-6 py-12">
-      <Suspense fallback={<div className="h-10" />}>
+      <Suspense fallback={<LoadingSkeleton message="화면을 준비하는 중…" />}>
         <HomeContent searchParams={searchParams} />
       </Suspense>
     </main>
   );
 }
 
+// The quick part of the screen (who is signed in, the request form) shows as
+// soon as the account and the 옷장 are read; the 추천, which waits on the
+// weather, the calendar and OpenAI, streams in under its own loading state.
 async function HomeContent({ searchParams }: Pick<PageProps<"/home">, "searchParams">) {
   const requestHeaders = await headers();
   const user = await getAccount().getCurrentUser(requestHeaders);
@@ -42,7 +47,47 @@ async function HomeContent({ searchParams }: Pick<PageProps<"/home">, "searchPar
   const params = await searchParams;
   const date = homeDate(params.date);
   const situation = isEventKind(params.situation) ? params.situation : null;
-  // Onboarding above guarantees a 기본 지역.
+
+  return (
+    <>
+      <UserBar user={user} />
+      <Suspense fallback={null}>
+        <WeeklyPick userId={user.id} />
+      </Suspense>
+      {user.calendarConnection?.status === "reconnect-needed" && <ReconnectNotice returnTo="/home" />}
+      <OutfitRequestForm date={date} situation={situation} />
+      {/* Keyed by the URL, so another date, 다시 추천받기 or 수정 shows the
+          loading state again instead of the old 코디. */}
+      <Suspense
+        key={new URLSearchParams(
+          Object.entries(params).flatMap(([name, value]) => [value ?? []].flat().map((v) => [name, v])),
+        ).toString()}
+        fallback={<LoadingSkeleton message="날씨와 일정을 보고 AI가 코디를 고르는 중…" lines={4} />}
+      >
+        <RecommendationSection user={user} params={params} date={date} situation={situation} />
+      </Suspense>
+      <Link
+        href={`/home/shopping?${new URLSearchParams({ date, ...(situation && { situation }) })}`}
+        className="self-start text-sm text-zinc-600 underline dark:text-zinc-400"
+      >
+        구매 추천으로 보기
+      </Link>
+    </>
+  );
+}
+
+async function RecommendationSection({
+  user,
+  params,
+  date,
+  situation,
+}: {
+  user: CurrentUser;
+  params: Awaited<PageProps<"/home">["searchParams"]>;
+  date: string;
+  situation: EventKind | null;
+}) {
+  // Onboarding guarantees a 기본 지역.
   const { name: regionName, latitude, longitude } = user.homeRegion!;
   const shown = shownFrom(params);
   const recommender = getOutfitRecommender();
@@ -64,13 +109,9 @@ async function HomeContent({ searchParams }: Pick<PageProps<"/home">, "searchPar
 
   return (
     <>
-      <UserBar user={user} />
-      <WeeklyPick userId={user.id} />
-      {(user.calendarConnection?.status === "reconnect-needed" ||
-        recommendation.missing.includes("calendar-reconnect-needed")) && (
-        <ReconnectNotice returnTo="/home" />
-      )}
-      <OutfitRequestForm date={date} situation={situation} />
+      {/* The account already said so above; this is when only the calendar found out. */}
+      {user.calendarConnection?.status !== "reconnect-needed" &&
+        recommendation.missing.includes("calendar-reconnect-needed") && <ReconnectNotice returnTo="/home" />}
       <RecommendationView
         recommendation={recommendation}
         regionName={regionName}
@@ -78,26 +119,29 @@ async function HomeContent({ searchParams }: Pick<PageProps<"/home">, "searchPar
         shown={shown}
         notice={continued ? noticeFrom(params) : null}
       />
-      <Link
-        href={`/home/shopping?${new URLSearchParams({ date, ...(situation && { situation }) })}`}
-        className="self-start text-sm text-zinc-600 underline dark:text-zinc-400"
-      >
-        구매 추천으로 보기
-      </Link>
       {recommendation.status === "unbuildable" && (
-        <PieceSuggestionCards
-          suggestions={(
-            await Promise.all(recommendation.missingSlots.map((slot) => getPieceSuggestions().filling(user.id, slot)))
-          ).flat()}
-          returnTo={`/home?${new URLSearchParams({
-            date,
-            ...(situation && { situation }),
-            session: recommendation.sessionId,
-          })}`}
-        />
+        <Suspense fallback={<LoadingSkeleton message="부족한 옷을 채울 한 벌을 찾는 중…" lines={2} />}>
+          <MissingPieces
+            userId={user.id}
+            missingSlots={recommendation.missingSlots}
+            returnTo={`/home?${new URLSearchParams({
+              date,
+              ...(situation && { situation }),
+              session: recommendation.sessionId,
+            })}`}
+          />
+        </Suspense>
       )}
     </>
   );
+}
+
+// 이 한 벌 제안 for the slots the 옷장 could not fill, which asks OpenAI too.
+async function MissingPieces({ userId, missingSlots, returnTo }: { userId: string; missingSlots: Slot[]; returnTo: string }) {
+  const suggestions = (
+    await Promise.all(missingSlots.map((slot) => getPieceSuggestions().filling(userId, slot)))
+  ).flat();
+  return <PieceSuggestionCards suggestions={suggestions} returnTo={returnTo} />;
 }
 
 function EmptyWardrobe() {

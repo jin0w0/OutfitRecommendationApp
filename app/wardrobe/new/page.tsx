@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getAccount } from "@/lib/account/server";
 import { RegisterForm } from "./register-form";
+import { LoadingSkeleton } from "../../loading-skeleton";
 
 export default function RegisterClothing() {
   return (
@@ -18,7 +19,7 @@ export default function RegisterClothing() {
         사진 한 장에 옷 한 벌이 잘 보이게 찍어 주세요. 여러 장(최대 10장)을 고르면 한 장씩 차례로 확인해요. AI가
         채운 내용은 저장하기 전에 고칠 수 있어요.
       </p>
-      <Suspense fallback={<div className="h-40" />}>
+      <Suspense fallback={<LoadingSkeleton message="불러오는 중…" lines={2} />}>
         <SignedIn>
           <RegisterForm />
         </SignedIn>

@@ -10,6 +10,7 @@ import { daysBetween, todayInKorea } from "@/lib/outfit/dates";
 import { getWardrobeAnalysis } from "@/lib/outfit/server";
 import { ClothingPhoto } from "../../clothing-photo";
 import { answerAboutClothing, keepClothingAsIs, tidyFromAnalysis } from "./actions";
+import { LoadingSkeleton } from "../../loading-skeleton";
 
 export default function WardrobeAnalysis() {
   return (
@@ -23,7 +24,7 @@ export default function WardrobeAnalysis() {
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         30일 넘게 입지 않은 옷과, 왜 손이 안 가는지 정리했어요.
       </p>
-      <Suspense fallback={<div className="h-40" />}>
+      <Suspense fallback={<LoadingSkeleton message="옷장을 분석하는 중…" lines={3} />}>
         <Unworn />
       </Suspense>
     </main>

@@ -70,6 +70,9 @@ export function createOpenAiLanguageModel({
   async function structured(name: string, instructions: string, input: unknown, schema: object) {
     const response = await client.responses.create({
       model,
+      // Sorting 일정 and writing a sentence per 근거 need little thought; the
+      // default (medium) effort made every 추천 wait many seconds on this.
+      reasoning: { effort: "minimal" },
       instructions,
       input: JSON.stringify(input),
       text: { format: { type: "json_schema", name, schema: { ...schema }, strict: true } },

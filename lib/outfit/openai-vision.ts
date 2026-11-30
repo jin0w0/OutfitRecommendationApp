@@ -60,6 +60,8 @@ export function createOpenAiClothingVision({
     async look({ bytes, contentType }: Photo): Promise<ClothingSighting> {
       const response = await client.responses.create({
         model,
+        // Telling a piece's kind and color needs little thought, and 옷 등록 waits on it.
+        reasoning: { effort: "low" },
         instructions: INSTRUCTIONS,
         input: [
           {

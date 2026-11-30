@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { SignInButton } from "./sign-in-button";
+import { LoadingSkeleton } from "./loading-skeleton";
 
 export default function Intro({ searchParams }: PageProps<"/">) {
   return (
@@ -13,7 +14,7 @@ export default function Intro({ searchParams }: PageProps<"/">) {
           설명해 드려요.
         </p>
       </div>
-      <Suspense fallback={<div className="h-12" />}>
+      <Suspense fallback={<LoadingSkeleton message="불러오는 중…" lines={1} />}>
         <SignIn searchParams={searchParams} />
       </Suspense>
     </main>

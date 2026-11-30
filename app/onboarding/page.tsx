@@ -5,11 +5,12 @@ import { getAccount } from "@/lib/account/server";
 import { skipCalendarInvite } from "../actions";
 import { PreferencesForm } from "../preferences-form";
 import { RegionForm } from "../region-form";
+import { LoadingSkeleton } from "../loading-skeleton";
 
 export default function Onboarding() {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col justify-center gap-6 px-6 py-24">
-      <Suspense fallback={<div className="h-40" />}>
+      <Suspense fallback={<LoadingSkeleton message="불러오는 중…" lines={3} />}>
         <OnboardingStep />
       </Suspense>
     </main>

@@ -7,6 +7,7 @@ import { getCloset } from "@/lib/outfit/server";
 import { SLOT_NAMES } from "@/lib/outfit/clothing-names";
 import { SLOTS } from "@/lib/outfit/wardrobe";
 import { ClothingPhoto } from "../clothing-photo";
+import { LoadingSkeleton } from "../loading-skeleton";
 
 export default function Wardrobe() {
   return (
@@ -28,7 +29,7 @@ export default function Wardrobe() {
           정리한 옷 보기
         </Link>
       </div>
-      <Suspense fallback={<div className="h-40" />}>
+      <Suspense fallback={<LoadingSkeleton message="옷장을 불러오는 중…" lines={3} />}>
         <Clothes />
       </Suspense>
     </main>

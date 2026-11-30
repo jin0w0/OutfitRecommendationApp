@@ -6,6 +6,7 @@ import { getAccount } from "@/lib/account/server";
 import { getCloset } from "@/lib/outfit/server";
 import { ClothingPhoto } from "../../clothing-photo";
 import { restoreClothing } from "../actions";
+import { LoadingSkeleton } from "../../loading-skeleton";
 
 export default function TidiedClothes() {
   return (
@@ -19,7 +20,7 @@ export default function TidiedClothes() {
       <p className="text-sm text-zinc-600 dark:text-zinc-400">
         정리한 옷은 추천에 나오지 않아요. 지난 착용 기록에는 그대로 남아 있고, 언제든 옷장으로 되돌릴 수 있어요.
       </p>
-      <Suspense fallback={<div className="h-40" />}>
+      <Suspense fallback={<LoadingSkeleton message="정리한 옷을 불러오는 중…" lines={3} />}>
         <List />
       </Suspense>
     </main>

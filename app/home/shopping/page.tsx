@@ -8,6 +8,8 @@ import type { PurchaseConversation, PurchaseRecommendation } from "@/lib/outfit/
 import { getOutfitRecommender } from "@/lib/outfit/server";
 import { isEventKind } from "@/lib/outfit/situations";
 import { PurchaseOutfitCard } from "../../purchase-outfit-card";
+import { LoadingSkeleton } from "../../loading-skeleton";
+import { PendingButton } from "../../pending-button";
 import { homeDate, undoTargets } from "../home-state";
 import { revisePurchase, undoPurchase } from "./actions";
 
@@ -16,7 +18,7 @@ import { revisePurchase, undoPurchase } from "./actions";
 export default function Shopping({ searchParams }: PageProps<"/home/shopping">) {
   return (
     <main className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-6 px-6 py-12">
-      <Suspense fallback={<p className="text-sm text-zinc-500">구매 추천 코디를 만드는 중…</p>}>
+      <Suspense fallback={<LoadingSkeleton message="AI가 구매 추천 코디를 만드는 중…" lines={4} />}>
         <Content searchParams={searchParams} />
       </Suspense>
     </main>
@@ -148,9 +150,9 @@ function ChatForm({ hidden, notice }: { hidden: ReactNode; notice: string | null
           placeholder="예: 아우터로 추천해 줘, 더 밝은 색으로, 바지랑 신발 둘 다 새로"
           className="h-10 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
         />
-        <button type="submit" className="h-10 rounded-full bg-foreground px-5 text-background">
+        <PendingButton pending="AI가 반영하는 중…" className="h-10 rounded-full bg-foreground px-5 text-background disabled:opacity-60">
           보내기
-        </button>
+        </PendingButton>
       </div>
       {notice && (
         <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -170,9 +172,12 @@ function UndoButtons({ step, hidden }: { step: number; hidden: ReactNode }) {
         <form key={target} action={undoPurchase}>
           {hidden}
           <input type="hidden" name="step" value={target} />
-          <button type="submit" className="h-9 rounded-full border border-zinc-300 px-4 text-sm dark:border-zinc-700">
+          <PendingButton
+            pending="되돌리는 중…"
+            className="h-9 rounded-full border border-zinc-300 px-4 text-sm disabled:opacity-60 dark:border-zinc-700"
+          >
             {target === 0 ? "처음 구매 추천으로 되돌리기" : "한 단계 되돌리기"}
-          </button>
+          </PendingButton>
         </form>
       ))}
     </div>

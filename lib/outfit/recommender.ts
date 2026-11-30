@@ -901,6 +901,14 @@ export function createOutfitRecommender({
     location: Coordinates,
   ): Promise<FoundDay> {
     const missing: MissingInfo[] = [];
+    // The weather at the 기본 지역 is asked for at once, alongside the calendar
+    // and the LLM, since most days it is the weather used.
+    const forecastAt = ({ latitude, longitude }: Coordinates) =>
+      weatherSource.forecast({ date, latitude, longitude }).then(
+        (weather) => ({ weather }),
+        () => ({ weather: undefined }),
+      );
+    const homeForecast = forecastAt(location);
     const calendarDay = await dayEvents(userId, date);
     if (calendarDay.failure) missing.push(calendarDay.failure);
     const { events, failed } = await judged(userId, calendarDay.events);
@@ -911,14 +919,11 @@ export function createOutfitRecommender({
 
     const place = baseEvent?.location ? regionOfPlace(baseEvent.location) : null;
     if (baseEvent?.location && !place) missing.push("unknown-place");
-    const { latitude, longitude } = place ?? location;
-    let weather: Weather | null = null;
-    try {
-      weather = await weatherSource.forecast({ date, latitude, longitude });
-      if (!weather) missing.push("no-forecast");
-    } catch {
-      missing.push("weather-failed");
-    }
+    // undefined when the forecast could not be fetched.
+    const forecast = await (place ? forecastAt(place) : homeForecast);
+    const weather: Weather | null = forecast.weather ?? null;
+    if (forecast.weather === undefined) missing.push("weather-failed");
+    else if (!forecast.weather) missing.push("no-forecast");
     return { date, situation, location, events, baseEvent, basis, weather, weatherPlace: place?.name ?? null, missing };
   }
 

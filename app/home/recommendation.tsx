@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Form from "next/form";
+import { PendingButton } from "../pending-button";
 import { ClothingPhoto } from "../clothing-photo";
 import type { DayEvent, Factor, Outfit, Recommendation, Revision } from "@/lib/outfit/recommender";
 import { acceptOutfit, cancelAcceptance, correctEvent, rejectOutfit, reviseOutfit, undoRevision } from "./actions";
@@ -23,6 +25,10 @@ import {
   type RevisionNotice,
 } from "./home-state";
 
+// Buttons, dimmed while their form is being sent.
+const PRIMARY = "rounded-full bg-foreground text-background disabled:opacity-60";
+const SECONDARY = "rounded-full border border-zinc-300 disabled:opacity-60 dark:border-zinc-700";
+
 const SLOT_ORDER: (keyof Outfit)[] = ["outer", "top", "bottom", "dress", "shoes"];
 
 // Plain GET form, so the chosen date and 일정 live in the URL.
@@ -34,7 +40,7 @@ export function OutfitRequestForm({
   situation: EventKind | null;
 }) {
   return (
-    <form action="/home" className="flex flex-wrap items-center gap-3">
+    <Form action="/home" className="flex flex-wrap items-center gap-3">
       <input
         type="date"
         name="date"
@@ -55,10 +61,10 @@ export function OutfitRequestForm({
           </option>
         ))}
       </select>
-      <button type="submit" className="h-10 rounded-full bg-foreground px-5 text-background">
+      <PendingButton pending="추천을 준비하는 중…" className={`${PRIMARY} h-10 px-5`}>
         추천받기
-      </button>
-    </form>
+      </PendingButton>
+    </Form>
   );
 }
 
@@ -102,9 +108,9 @@ export function RecommendationView({
           <p className="text-sm">{accepted.clothes.map((c) => c.name).join(", ")}</p>
           <form action={cancelAcceptance}>
             {inSession}
-            <button type="submit" className="text-sm text-zinc-600 underline dark:text-zinc-400">
+            <PendingButton pending="취소하는 중…" className="text-sm text-zinc-600 underline dark:text-zinc-400">
               수락 취소
-            </button>
+            </PendingButton>
           </form>
         </div>
       )}
@@ -142,9 +148,9 @@ export function RecommendationView({
               {Object.values(recommendation.outfit).map((clothing) => (
                 <input key={clothing.id} type="hidden" name="clothing" value={clothing.id} />
               ))}
-              <button type="submit" className="h-10 rounded-full bg-foreground px-5 text-background">
+              <PendingButton pending="저장하는 중…" className={`${PRIMARY} h-10 px-5`}>
                 입을게요
-              </button>
+              </PendingButton>
             </form>
             {/* 거절: the 코디 shown so far go on in the URL, as before. */}
             <form action={rejectOutfit} className="flex flex-wrap items-center gap-2">
@@ -173,12 +179,9 @@ export function RecommendationView({
                   </option>
                 ))}
               </select>
-              <button
-                type="submit"
-                className="h-10 rounded-full border border-zinc-300 px-5 dark:border-zinc-700"
-              >
+              <PendingButton pending="새 코디를 고르는 중…" className={`${SECONDARY} h-10 px-5`}>
                 다시 추천받기
-              </button>
+              </PendingButton>
             </form>
           </div>
         </>
@@ -204,9 +207,9 @@ function UndoButtons({ step, hidden }: { step: number; hidden: ReactNode }) {
         <form key={target} action={undoRevision}>
           {hidden}
           <input type="hidden" name="step" value={target} />
-          <button type="submit" className="h-9 rounded-full border border-zinc-300 px-4 text-sm dark:border-zinc-700">
+          <PendingButton pending="되돌리는 중…" className={`${SECONDARY} h-9 px-4 text-sm`}>
             {target === 0 ? "처음 추천으로 되돌리기" : "한 단계 되돌리기"}
-          </button>
+          </PendingButton>
         </form>
       ))}
     </div>
@@ -230,9 +233,9 @@ function RevisionForm({ hidden, notice }: { hidden: ReactNode; notice: RevisionN
           placeholder="예: 좀 더 캐주얼하게, 이 바지 말고 다른 걸로"
           className="h-10 flex-1 rounded-md border border-zinc-300 bg-transparent px-3 dark:border-zinc-700"
         />
-        <button type="submit" className="h-10 rounded-full bg-foreground px-5 text-background">
+        <PendingButton pending="AI가 반영하는 중…" className={`${PRIMARY} h-10 px-5`}>
           보내기
-        </button>
+        </PendingButton>
       </div>
       {notice && (
         <p role="status" className="text-sm text-zinc-600 dark:text-zinc-400">
@@ -431,9 +434,9 @@ function CorrectEventForm({ event, hidden }: { event: DayEvent; hidden: ReactNod
             </option>
           ))}
         </select>
-        <button type="submit" className="h-9 rounded-full bg-foreground px-4 text-sm text-background">
+        <PendingButton pending="다시 추천하는 중…" className={`${PRIMARY} h-9 px-4 text-sm`}>
           고쳐서 다시 추천받기
-        </button>
+        </PendingButton>
       </form>
     </details>
   );

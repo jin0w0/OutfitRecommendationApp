@@ -11,6 +11,7 @@ import type { OutfitRecommender } from "@/lib/outfit/recommender";
 import { getOutfitRecommender, getWardrobeAnalysis } from "@/lib/outfit/server";
 import { ClothingPhoto } from "../../../clothing-photo";
 import { PurchaseOutfitCard } from "../../../purchase-outfit-card";
+import { LoadingSkeleton } from "../../../loading-skeleton";
 
 // One 안 입는 옷 with its 활용 코디, made on demand for today's weather.
 export default function UnwornDetail({ params }: PageProps<"/wardrobe/analysis/[id]">) {
@@ -19,7 +20,7 @@ export default function UnwornDetail({ params }: PageProps<"/wardrobe/analysis/[
       <Link href="/wardrobe/analysis" className="self-start text-sm text-zinc-600 underline dark:text-zinc-400">
         옷장 분석으로
       </Link>
-      <Suspense fallback={<div className="h-72" />}>
+      <Suspense fallback={<LoadingSkeleton message="옷 분석을 불러오는 중…" lines={3} />}>
         <Detail params={params} />
       </Suspense>
     </main>
@@ -94,7 +95,7 @@ async function Detail({ params }: Pick<PageProps<"/wardrobe/analysis/[id]">, "pa
       )}
       {(wantsOutfits || lacking) && styling && (
         // The LLM may take a while: the rest of the page does not wait for it.
-        <Suspense fallback={<p className="text-sm text-zinc-500">옷장에 없는 옷 한 벌을 더한 코디를 찾는 중…</p>}>
+        <Suspense fallback={<LoadingSkeleton message="AI가 옷장에 없는 옷 한 벌을 더한 코디를 찾는 중…" lines={2} />}>
           <WithOnePiece styling={styling} name={item.clothing.name} />
         </Suspense>
       )}

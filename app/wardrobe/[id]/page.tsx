@@ -16,6 +16,7 @@ import {
 import { getCloset } from "@/lib/outfit/server";
 import { ClothingPhoto } from "../../clothing-photo";
 import { tidyClothing } from "../actions";
+import { LoadingSkeleton } from "../../loading-skeleton";
 
 export default function ClothingDetail({ params }: PageProps<"/wardrobe/[id]">) {
   return (
@@ -23,7 +24,7 @@ export default function ClothingDetail({ params }: PageProps<"/wardrobe/[id]">) 
       <Link href="/wardrobe" className="self-start text-sm text-zinc-600 underline dark:text-zinc-400">
         옷장으로
       </Link>
-      <Suspense fallback={<div className="h-72" />}>
+      <Suspense fallback={<LoadingSkeleton message="옷 정보를 불러오는 중…" lines={3} />}>
         <Detail params={params} />
       </Suspense>
     </main>
