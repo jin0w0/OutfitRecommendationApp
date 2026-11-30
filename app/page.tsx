@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { SignInButton } from "./sign-in-button";
 import { LoadingSkeleton } from "./loading-skeleton";
@@ -17,6 +18,14 @@ export default function Intro({ searchParams }: PageProps<"/">) {
       <Suspense fallback={<LoadingSkeleton message="불러오는 중…" lines={1} />}>
         <SignIn searchParams={searchParams} />
       </Suspense>
+      <footer className="flex gap-4 text-sm text-zinc-500 dark:text-zinc-400">
+        <Link href="/privacy" className="hover:underline">
+          개인정보처리방침
+        </Link>
+        <Link href="/terms" className="hover:underline">
+          서비스 약관
+        </Link>
+      </footer>
     </main>
   );
 }

@@ -12,6 +12,9 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Everything except the intro page, auth callbacks and static files.
-  matcher: ["/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\.).+)"],
+  // Everything except the intro page, the public 개인정보처리방침 and 서비스
+  // 약관 pages, auth callbacks and static files.
+  matcher: [
+    "/((?!api/auth|_next/static|_next/image|favicon.ico|privacy$|terms$|.*\\.).+)",
+  ],
 };
